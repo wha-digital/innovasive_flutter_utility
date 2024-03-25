@@ -1,0 +1,8 @@
+include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    non_constant_identifier_names: false
+    constant_identifier_names: false
+    unnecessary_statements: true
+    prefer_relative_imports: true

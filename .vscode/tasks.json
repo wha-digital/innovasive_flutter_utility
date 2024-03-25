@@ -1,0 +1,113 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "[git] setup githooks",
+      "type": "shell",
+      "command": "git config core.hooksPath .githooks/",
+      "problemMatcher": []
+    },
+    {
+      "label": "[gen] build_runner clean",
+      "type": "shell",
+      "command": "fvm flutter pub run build_runner clean",
+      "problemMatcher": []
+    },
+    {
+      "label": "[gen] build_runner build",
+      "type": "shell",
+      "command": "fvm flutter pub run build_runner build",
+      "problemMatcher": []
+    },
+    {
+      "label": "[gen] build_runner build --delete-conflicting-outputs",
+      "type": "shell",
+      "command": "fvm flutter pub run build_runner build --delete-conflicting-outputs",
+      "problemMatcher": []
+    },
+    {
+      "label": "[gen] build_runner watch",
+      "type": "shell",
+      "command": "fvm flutter pub run build_runner watch",
+      "problemMatcher": []
+    },
+    {
+      "label": "[gen] build_runner watch --delete-conflicting-outputs",
+      "type": "shell",
+      "command": "fvm flutter pub run build_runner watch --delete-conflicting-outputs",
+      "problemMatcher": []
+    },
+    {
+      "label": "[flutter] clean",
+      "type": "shell",
+      "command": "fvm flutter clean",
+      "problemMatcher": []
+    },
+    {
+      "label": "[dart_code_metrics] check-unused-files",
+      "type": "shell",
+      "command": "fvm flutter pub run dart_code_metrics:metrics check-unused-files lib",
+      "problemMatcher": []
+    },
+    {
+      "label": "[pub] pub get",
+      "type": "shell",
+      "command": "fvm flutter pub get",
+      "problemMatcher": []
+    },
+    {
+      "label": "[pub] pub outdated",
+      "type": "shell",
+      "command": "fvm flutter pub outdated",
+      "problemMatcher": []
+    },
+    {
+      "label": "[pub] clean & install new all",
+      "type": "shell",
+      "command": "fvm flutter clean && rm -rf ./pubspec.lock && cd ios && rm -rf ./Podfile.lock && flutter precache --ios && fvm flutter pub get && arch -x86_64 pod repo update && arch -x86_64 pod install",
+      "problemMatcher": []
+    },
+    {
+      "label": "[gen] pub run flutter_launcher_icons:main -f flutter_launcher_icons-dev.yaml",
+      "type": "shell",
+      "command": "fvm flutter pub run flutter_launcher_icons:main -f flutter_launcher_icons-dev.yaml",
+      "problemMatcher": []
+    },
+    {
+      "label": "[test] e2e test (iOS)",
+      "type": "shell",
+      "command": "fvm flutter drive --driver=test_driver/integration_test.dart --target=integration_test/e2e_test.dart --flavor=e2e -d A1B425FC-D3C0-46FC-9D0D-11C3D548EB76",
+      "group": "test"
+    },
+    {
+      "label": "[test] e2e test (Android)",
+      "type": "shell",
+      "command": "fvm flutter drive --driver=test_driver/integration_test.dart --target=integration_test/e2e_test.dart --flavor=e2e -d 99091FFBA000T7",
+      "group": "test"
+    },
+    {
+      "label": "[test] run unit test",
+      "type": "shell",
+      "command": "sh scripts/run_unit_test.sh",
+      "group": "test"
+    },
+    {
+      "label": "[test] run unit test with coverage",
+      "type": "shell",
+      "command": "sh scripts/run_unit_test_with_coverage.sh",
+      "group": "test"
+    },
+    {
+      "label": "[build] test build Android",
+      "type": "shell",
+      "command": "fvm flutter build apk --flavor 'dev' -t 'lib/main_dev.dart' --pub",
+      "group": "test"
+    },
+    {
+      "label": "[build] test build iOS",
+      "type": "shell",
+      "command": "fvm flutter build ios --flavor dev -t 'lib/main_dev.dart' --pub",
+      "group": "test"
+    }
+  ],
+}
