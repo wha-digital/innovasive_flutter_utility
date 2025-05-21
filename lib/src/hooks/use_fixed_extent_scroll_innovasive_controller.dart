@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../innovasive_flutter_utility.dart';
 
 /// Hook that create [FixedExtentScrollController] and auto dispose when widget is disposed.
-FixedExtentScrollController useFixedExtentScrollController({
+FixedExtentScrollController useFixedExtentScrollInnovasiveController({
   int initialItem = 0,
   List<Object?>? keys,
 }) {
@@ -18,8 +18,8 @@ FixedExtentScrollController useFixedExtentScrollController({
 class _FixedExtentScrollControllerHook extends Hook<FixedExtentScrollController> {
   const _FixedExtentScrollControllerHook({
     required this.initialItem,
-    List<Object?>? keys,
-  }) : super(keys: keys);
+    super.keys,
+  });
 
   final int initialItem;
 

@@ -1,17 +1,17 @@
-library innovasive_flutter_utility;
+library;
 
+export 'package:cached_network_image/cached_network_image.dart';
 export 'package:device_info_plus/device_info_plus.dart';
 export 'package:dio/dio.dart';
 export 'package:easy_localization/easy_localization.dart';
 export 'package:flutter_hooks/flutter_hooks.dart';
 export 'package:go_router/go_router.dart';
-export 'package:hive/hive.dart';
-export 'package:hive_flutter/hive_flutter.dart';
+export 'package:hive_ce/hive.dart';
+export 'package:hive_ce_flutter/hive_flutter.dart';
 export 'package:hooks_riverpod/hooks_riverpod.dart';
 export 'package:intl/intl.dart';
 export 'package:package_info_plus/package_info_plus.dart';
 export 'package:permission_handler/permission_handler.dart';
-export 'package:cached_network_image/cached_network_image.dart';
 export 'package:rive/rive.dart' hide LinearGradient;
 export 'package:sentry_flutter/sentry_flutter.dart'
     hide
@@ -58,7 +58,7 @@ export 'src/helpers/url_launcher.dart';
 export 'src/hooks/use_after_first_layout.dart';
 export 'src/hooks/use_color_lerp_from_scroll_offset.dart';
 export 'src/hooks/use_debounce.dart';
-export 'src/hooks/use_fixed_extent_scroll_controller.dart';
+export 'src/hooks/use_fixed_extent_scroll_innovasive_controller.dart';
 export 'src/hooks/use_opacity_from_scroll_offset.dart';
 export 'src/innovasive_flutter_utility.dart';
 export 'src/mixins/after_layout.dart';
