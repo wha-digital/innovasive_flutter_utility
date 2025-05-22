@@ -9,7 +9,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 ///
 /// That [effect] may optionally return a function, which will be called when the widget is disposed.
 void useAfterFirstLayout(FutureOr<void Function()?> Function(BuildContext context) effect) {
-  final isMounted = useIsMounted();
+  // final isMounted = useIsMounted();
   final context = useContext();
 
   useEffect(() {
@@ -17,7 +17,8 @@ void useAfterFirstLayout(FutureOr<void Function()?> Function(BuildContext contex
 
     WidgetsBinding.instance.endOfFrame.then(
       (_) async {
-        if (isMounted()) disposer = await effect(context);
+        // if (isMounted()) disposer = await effect(context);
+        if (context.mounted) disposer = await effect(context);
       },
     );
 
