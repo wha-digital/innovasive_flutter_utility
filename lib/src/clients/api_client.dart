@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:chuck_interceptor/chuck_interceptor.dart';
 import 'package:dio/dio.dart';
 
 import '../client_interceptors/api_interceptor.dart';
@@ -11,6 +12,7 @@ import '../constants/app_stage.dart';
 class APIClient {
   final String baseUrl;
   final String appStage;
+  final Chuck? chuckInterceptor;
   final String resignTokenEndpoint;
   final void Function(Object err) onResignTokenError;
   final FutureOr<String> Function() getCurrentAccessToken;
@@ -30,6 +32,7 @@ class APIClient {
   APIClient({
     required this.baseUrl,
     required this.appStage,
+    this.chuckInterceptor,
     required this.resignTokenEndpoint,
     required this.onResignTokenError,
     required this.getCurrentAccessToken,
@@ -53,6 +56,10 @@ class APIClient {
       contentType: Headers.jsonContentType,
       headers: headers,
     ));
+
+    if (chuckInterceptor != null) {
+      dio.interceptors.add(chuckInterceptor!.dioInterceptor);
+    }
 
     if (appStage != AppStage.prod.name) {
       dio.interceptors.add(LoggerInterceptor());
