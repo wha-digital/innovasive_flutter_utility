@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../client_interceptors/guard_interceptor.dart';
 import '../client_interceptors/logger_interceptor.dart';
-import '../client_interceptors/sentry_interceptor.dart';
+import '../client_interceptors/faro_interceptor.dart';
 import '../constants/app_stage.dart';
 
 class CustomClient {
@@ -43,7 +43,7 @@ class CustomClient {
 
     dio.interceptors.addAll([
       GuardInterceptor(requestHandler: onRequest, responseHandler: onResponse, errorHandler: onError),
-      SentryInterceptor(appStage: appStage),
+      FaroInterceptor(appStage: appStage),
     ]);
 
     return dio;

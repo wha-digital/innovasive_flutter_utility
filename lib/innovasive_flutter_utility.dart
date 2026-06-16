@@ -1,5 +1,6 @@
 library;
 
+export 'package:faro/faro.dart' hide Event;
 export 'package:cached_network_image/cached_network_image.dart';
 export 'package:device_info_plus/device_info_plus.dart';
 export 'package:dio/dio.dart';
@@ -13,21 +14,12 @@ export 'package:intl/intl.dart';
 export 'package:package_info_plus/package_info_plus.dart';
 export 'package:permission_handler/permission_handler.dart';
 export 'package:rive/rive.dart' hide LinearGradient;
-export 'package:sentry_flutter/sentry_flutter.dart'
-    hide
-        HttpHeaderUtils,
-        UrlDetails,
-        HttpSanitizer,
-        getUtcDateTime,
-        formatDateAsIso8601WithMillisPrecision,
-        jsonSerializationFallback,
-        SentryTraceOrigins;
 export 'package:uuid/uuid.dart';
 
 export 'src/client_interceptors/api_interceptor.dart';
 export 'src/client_interceptors/guard_interceptor.dart';
 export 'src/client_interceptors/logger_interceptor.dart';
-export 'src/client_interceptors/sentry_interceptor.dart';
+export 'src/client_interceptors/faro_interceptor.dart';
 export 'src/clients/api_client.dart';
 export 'src/clients/custom_client.dart';
 export 'src/constants/app_stage.dart';

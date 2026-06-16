@@ -5,7 +5,7 @@ import 'package:dio/dio.dart';
 import '../constants/app_stage.dart';
 import '../errors/api_error.dart';
 import 'logger_interceptor.dart';
-import 'sentry_interceptor.dart';
+import 'faro_interceptor.dart';
 
 class APIInterceptor extends InterceptorsWrapper {
   final String baseUrl;
@@ -113,7 +113,7 @@ class APIInterceptor extends InterceptorsWrapper {
     ));
 
     if (appStage == AppStage.dev.name) dio.interceptors.add(LoggerInterceptor());
-    dio.interceptors.add(SentryInterceptor(appStage: appStage));
+    dio.interceptors.add(FaroInterceptor(appStage: appStage));
 
     dio.options.headers['Authorization'] = 'Bearer ${await getCurrentRefreshToken()}';
     if (headers != null) dio.options.headers.addAll(headers!);
@@ -141,7 +141,7 @@ class APIInterceptor extends InterceptorsWrapper {
     ));
 
     if (appStage == AppStage.dev.name) dio.interceptors.add(LoggerInterceptor());
-    dio.interceptors.add(SentryInterceptor(appStage: appStage));
+    dio.interceptors.add(FaroInterceptor(appStage: appStage));
 
     return dio.request(
       requestOptions.path,

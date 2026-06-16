@@ -1,27 +1,27 @@
 import 'dart:convert';
 
+import 'package:faro/faro.dart';
+
 import '../../innovasive_flutter_utility.dart';
 
-class SentryInterceptor extends InterceptorsWrapper {
+class FaroInterceptor extends InterceptorsWrapper {
   final String appStage;
 
-  SentryInterceptor({
+  FaroInterceptor({
     required this.appStage,
   });
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    Sentry.addBreadcrumb(
-      Breadcrumb(
-        type: 'http',
-        category: 'http',
-        data: {
-          'url': options.uri,
-          'method': options.method,
-          'body': appStage != AppStage.prod.name ? _bodyFrom(options) : null,
-          'query_parameters': options.queryParameters.isNotEmpty ? options.queryParameters : null,
-        },
-      ),
+    Faro().pushLog(
+      'HTTP Request: ${options.method} ${options.uri}',
+      level: LogLevel.info,
+      context: {
+        'url': options.uri.toString(),
+        'method': options.method,
+        'body': appStage != AppStage.prod.name ? _bodyFrom(options) : null,
+        'query_parameters': options.queryParameters.isNotEmpty ? options.queryParameters : null,
+      },
     );
 
     return handler.next(options);
@@ -31,17 +31,15 @@ class SentryInterceptor extends InterceptorsWrapper {
   void onResponse(Response response, ResponseInterceptorHandler handler) {
     if (appStage != AppStage.prod.name) {
       if (response.requestOptions.data != null) {
-        Sentry.addBreadcrumb(
-          Breadcrumb(
-            type: 'http',
-            category: 'http',
-            data: {
-              'url': response.requestOptions.uri,
-              'method': response.requestOptions.method,
-              'status_code': response.statusCode ?? 'NA',
-              'response': response.data != null ? response.data as Map<String, dynamic> : null,
-            },
-          ),
+        Faro().pushLog(
+          'HTTP Response: ${response.statusCode ?? 'NA'}',
+          level: LogLevel.info,
+          context: {
+            'url': response.requestOptions.uri.toString(),
+            'method': response.requestOptions.method,
+            'status_code': response.statusCode ?? 'NA',
+            'response': response.data != null ? response.data as Map<String, dynamic> : null,
+          },
         );
       }
     }
@@ -68,25 +66,20 @@ class SentryInterceptor extends InterceptorsWrapper {
 
     /// If error is not from Network or any API, Send error as Flutter error so we can read stack trace.
     if (err.error != null) {
-      Sentry.captureException(err.error);
+      Faro().pushError(
+        type: 'DioException',
+        value: err.error.toString(),
+        stacktrace: err.stackTrace,
+      );
     }
 
     if (err.error == null) {
       final errMessage = body != null ? jsonEncode(body).replaceAll('\\"', '"') : err.message ?? '';
 
-      Sentry.captureEvent(
-        SentryEvent(
-          level: SentryLevel.error,
-          message: SentryMessage(errMessage),
-          fingerprint: ['$statusCode', method, endpoint],
-          tags: queryParameters,
-          exceptions: [
-            SentryException(
-              type: '[$statusCode] $method $endpoint',
-              value: errMessage,
-            ),
-          ],
-        ),
+      Faro().pushError(
+        type: '[$statusCode] $method $endpoint',
+        value: errMessage,
+        context: queryParameters,
       );
     }
 
