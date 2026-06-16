@@ -1,8 +1,9 @@
 import 'dart:convert';
 
-import 'package:faro/faro.dart';
-
 import '../../innovasive_flutter_utility.dart';
+
+const _kFaroSpanKey = '_faro_span';
+const _kFaroStartTimeKey = '_faro_start_time';
 
 class FaroInterceptor extends InterceptorsWrapper {
   final String appStage;
@@ -13,6 +14,19 @@ class FaroInterceptor extends InterceptorsWrapper {
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    // --- Distributed tracing: start span and inject W3C traceparent header ---
+    final span = Faro().startSpanManual(
+      '${options.method} ${options.path}',
+      attributes: {
+        'http.method': options.method,
+        'http.url': options.uri.toString(),
+      },
+    );
+    options.extra[_kFaroSpanKey] = span;
+    options.extra[_kFaroStartTimeKey] = DateTime.now().millisecondsSinceEpoch;
+    options.headers['traceparent'] = '00-${span.traceId}-${span.spanId}-01';
+
+    // --- Logs ---
     Faro().pushLog(
       'HTTP Request: ${options.method} ${options.uri}',
       level: LogLevel.info,
@@ -29,6 +43,26 @@ class FaroInterceptor extends InterceptorsWrapper {
 
   @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
+    final span = response.requestOptions.extra[_kFaroSpanKey] as Span?;
+    final startTime = response.requestOptions.extra[_kFaroStartTimeKey] as int?;
+    final duration = startTime != null ? DateTime.now().millisecondsSinceEpoch - startTime : null;
+
+    // --- Measurements: HTTP response timing ---
+    if (duration != null) {
+      Faro().pushMeasurement({
+        'duration_ms': duration.toDouble(),
+        'status_code': (response.statusCode ?? 0).toDouble(),
+      }, 'http_response');
+    }
+
+    // --- Traces: end span ---
+    if (span != null && !span.wasEnded) {
+      span.setAttribute('http.status_code', '${response.statusCode ?? 0}');
+      span.setStatus(SpanStatusCode.ok);
+      span.end();
+    }
+
+    // --- Logs (non-prod only) ---
     if (appStage != AppStage.prod.name) {
       if (response.requestOptions.data != null) {
         Faro().pushLog(
@@ -54,8 +88,26 @@ class FaroInterceptor extends InterceptorsWrapper {
     final body = err.response?.data;
     final endpoint = '${err.requestOptions.baseUrl}${err.requestOptions.path}';
 
-    final queryParameters = <String, String>{};
+    final span = err.requestOptions.extra[_kFaroSpanKey] as Span?;
+    final startTime = err.requestOptions.extra[_kFaroStartTimeKey] as int?;
+    final duration = startTime != null ? DateTime.now().millisecondsSinceEpoch - startTime : null;
 
+    // --- Measurements: HTTP error timing ---
+    if (duration != null) {
+      Faro().pushMeasurement({
+        'duration_ms': duration.toDouble(),
+        'status_code': (err.response?.statusCode ?? 0).toDouble(),
+      }, 'http_response');
+    }
+
+    // --- Traces: end span with error ---
+    if (span != null && !span.wasEnded) {
+      span.setAttribute('http.status_code', '${err.response?.statusCode ?? 0}');
+      span.setStatus(SpanStatusCode.error, message: err.message);
+      span.end();
+    }
+
+    final queryParameters = <String, String>{};
     err.requestOptions.queryParameters.forEach((key, value) {
       queryParameters[key] = '$value';
     });

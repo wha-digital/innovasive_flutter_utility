@@ -1,10 +1,10 @@
 library;
 
-export 'package:faro/faro.dart' hide Event;
 export 'package:cached_network_image/cached_network_image.dart';
 export 'package:device_info_plus/device_info_plus.dart';
 export 'package:dio/dio.dart';
 export 'package:easy_localization/easy_localization.dart';
+export 'package:faro/faro.dart' hide Event, FaroNavigationObserver;
 export 'package:flutter_hooks/flutter_hooks.dart';
 export 'package:go_router/go_router.dart';
 export 'package:hive_ce/hive.dart';
@@ -17,9 +17,9 @@ export 'package:rive/rive.dart' hide LinearGradient;
 export 'package:uuid/uuid.dart';
 
 export 'src/client_interceptors/api_interceptor.dart';
+export 'src/client_interceptors/faro_interceptor.dart';
 export 'src/client_interceptors/guard_interceptor.dart';
 export 'src/client_interceptors/logger_interceptor.dart';
-export 'src/client_interceptors/faro_interceptor.dart';
 export 'src/clients/api_client.dart';
 export 'src/clients/custom_client.dart';
 export 'src/constants/app_stage.dart';
@@ -40,6 +40,7 @@ export 'src/extensions/value_notifier.dart';
 export 'src/helpers/database.dart';
 export 'src/helpers/device.dart';
 export 'src/helpers/device_permission.dart';
+export 'src/helpers/faro_navigation_observer.dart';
 export 'src/helpers/go_router_refresh_stream.dart';
 export 'src/helpers/local_storage.dart';
 export 'src/helpers/logger.dart';
